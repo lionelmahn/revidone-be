@@ -1,0 +1,611 @@
+{
+  "repository": "lionelmahn/revidone-samples",
+  "pullRequests": [
+    {
+      "pullRequest": 1,
+      "headSha": "bade31fbc480889aa48506853af91ad0b14428e0",
+      "branch": "feature/BOOK-11-filter-by-status",
+      "task": {
+        "code": "BOOK-11",
+        "title": "Lọc lịch khám theo trạng thái",
+        "description": "Bệnh nhân lọc được danh sách lịch khám của mình theo trạng thái.",
+        "acceptanceCriteria": [
+          "Chọn được Đã đặt hoặc Đã khám",
+          "Không chọn thì hiện tất cả",
+          "Trạng thái lạ thì báo lỗi"
+        ]
+      },
+      "expectedFindings": []
+    },
+    {
+      "pullRequest": 2,
+      "headSha": "d24635170a00e905bb213fdd62c78d5b509998c3",
+      "branch": "feature/BOOK-12-lock-account",
+      "task": {
+        "code": "BOOK-12",
+        "title": "Khóa đăng nhập khi sai nhiều lần",
+        "description": "Hạn chế dò mật khẩu bằng cách tạm khóa đăng nhập.",
+        "acceptanceCriteria": [
+          "Sai mật khẩu 5 lần liên tiếp thì khóa 15 phút",
+          "Đang khóa thì nhập đúng mật khẩu cũng bị từ chối",
+          "Đăng nhập đúng thì đếm lại từ đầu"
+        ]
+      },
+      "expectedFindings": [
+        {
+          "title": "Khóa ở lần sai thứ 6 thay vì thứ 5",
+          "category": "REQUIREMENT",
+          "severity": "MEDIUM",
+          "difficulty": "EASY",
+          "explanation": "So sánh dùng \">\" nên phải sai 6 lần mới khóa, trong khi tiêu chí ghi 5 lần.",
+          "suggestion": "Đổi \"failed > MAX_FAILED_ATTEMPTS\" thành \">=\".",
+          "relatedCriterion": 1,
+          "locations": [
+            {
+              "file": "src/auth/login-attempts.ts",
+              "startLine": 28,
+              "endLine": 28
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pullRequest": 3,
+      "headSha": "505c146ea1d119762633261e24dc1791273835e2",
+      "branch": "feature/BOOK-13-appointment-detail",
+      "task": {
+        "code": "BOOK-13",
+        "title": "Xem chi tiết lịch khám",
+        "description": "Bấm vào một lịch khám trong danh sách thì xem được đầy đủ thông tin.",
+        "acceptanceCriteria": [
+          "Hiện tên bác sĩ, giờ khám, trạng thái và triệu chứng đã ghi",
+          "Mã không tồn tại thì báo không tìm thấy"
+        ]
+      },
+      "expectedFindings": [
+        {
+          "title": "Ai đăng nhập cũng xem được lịch khám của người khác",
+          "category": "SECURITY",
+          "severity": "HIGH",
+          "difficulty": "MEDIUM",
+          "explanation": "API chỉ kiểm tra đã đăng nhập, không kiểm tra lịch khám có thuộc về người đang xem không. Triệu chứng bệnh của người khác bị lộ.",
+          "suggestion": "Chỉ cho bệnh nhân và bác sĩ của lịch đó xem.",
+          "relatedCriterion": null,
+          "locations": [
+            {
+              "file": "src/appointments/appointments.controller.ts",
+              "startLine": 36,
+              "endLine": 36
+            },
+            {
+              "file": "src/appointments/appointments.service.ts",
+              "startLine": 57,
+              "endLine": 57
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pullRequest": 4,
+      "headSha": "69d80255096adc83a92442c7d82be93ed2ec4cfb",
+      "branch": "feature/BOOK-14-free-slots",
+      "task": {
+        "code": "BOOK-14",
+        "title": "Gợi ý giờ còn trống",
+        "description": "Khi đặt lịch, bệnh nhân thấy các giờ bác sĩ còn trống trong ngày.",
+        "acceptanceCriteria": [
+          "Bác sĩ làm việc từ 08:00 đến 17:00, mỗi lượt khám 30 phút",
+          "Không hiện giờ đã có người đặt hoặc đã qua"
+        ]
+      },
+      "expectedFindings": [
+        {
+          "title": "Thiếu lượt khám cuối ngày 16:30",
+          "category": "LOGIC",
+          "severity": "MEDIUM",
+          "difficulty": "MEDIUM",
+          "explanation": "Điều kiện \"start + slotLength < closing\" loại luôn lượt 16:30 đến 17:00, dù lượt này kết thúc đúng giờ đóng cửa.",
+          "suggestion": "Đổi \"<\" thành \"<=\".",
+          "relatedCriterion": 1,
+          "locations": [
+            {
+              "file": "src/appointments/free-slots.service.ts",
+              "startLine": 29,
+              "endLine": 29
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pullRequest": 5,
+      "headSha": "714b2e71e3c67b73337ef73705fc3bb2aae105b6",
+      "branch": "feature/BOOK-15-search-doctors",
+      "task": {
+        "code": "BOOK-15",
+        "title": "Tìm bác sĩ",
+        "description": "Thêm ô tìm kiếm trên trang danh sách bác sĩ.",
+        "acceptanceCriteria": [
+          "Tìm được theo tên hoặc chuyên khoa",
+          "Không phân biệt chữ hoa, chữ thường và dấu tiếng Việt, ví dụ gõ \"noi\" ra \"Nội tổng quát\"",
+          "Để trống thì hiện tất cả"
+        ]
+      },
+      "expectedFindings": [
+        {
+          "title": "Tìm không dấu không ra kết quả",
+          "category": "REQUIREMENT",
+          "severity": "MEDIUM",
+          "difficulty": "EASY",
+          "explanation": "Hàm toSearchText chỉ đổi sang chữ thường, chưa bỏ dấu tiếng Việt. Gõ \"noi\" không ra \"Nội tổng quát\" như tiêu chí yêu cầu.",
+          "suggestion": "Bỏ dấu bằng normalize(\"NFD\") và đổi \"đ\" thành \"d\".",
+          "relatedCriterion": 2,
+          "locations": [
+            {
+              "file": "src/doctors/doctors.service.ts",
+              "startLine": 6,
+              "endLine": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pullRequest": 6,
+      "headSha": "4b71c6ca052450c480100fcba72f1aef43c68264",
+      "branch": "feature/BOOK-16-mark-as-done",
+      "task": {
+        "code": "BOOK-16",
+        "title": "Bác sĩ đánh dấu đã khám xong",
+        "description": "Khám xong thì bác sĩ đánh dấu để lịch chuyển sang Đã khám.",
+        "acceptanceCriteria": [
+          "Chỉ bác sĩ của lịch đó đánh dấu được",
+          "Chưa tới giờ khám thì không đánh dấu được",
+          "Đã đánh dấu rồi thì báo lỗi"
+        ]
+      },
+      "expectedFindings": []
+    },
+    {
+      "pullRequest": 7,
+      "headSha": "dc57d53ee4aee2321ec853a51bbd37f103f1c9f4",
+      "branch": "feature/BOOK-17-import-doctors",
+      "task": {
+        "code": "BOOK-17",
+        "title": "Nhập danh sách bác sĩ từ CSV",
+        "description": "Admin dán nội dung file CSV để thêm nhiều bác sĩ một lần. Các ô không chứa dấu phẩy.",
+        "acceptanceCriteria": [
+          "Dòng đầu là tiêu đề, mỗi dòng sau gồm họ tên, chuyên khoa, phí khám",
+          "Trả về số bác sĩ đã thêm",
+          "Chỉ Admin dùng được"
+        ]
+      },
+      "expectedFindings": [
+        {
+          "title": "Dòng lỗi bị bỏ qua âm thầm nhưng vẫn báo đã thêm",
+          "category": "ERROR_HANDLING",
+          "severity": "HIGH",
+          "difficulty": "MEDIUM",
+          "explanation": "catch rỗng nuốt mọi lỗi, còn số trả về là tổng số dòng. File có dòng sai thì Admin vẫn thấy báo thêm đủ, không biết thiếu ai.",
+          "suggestion": "Đếm đúng số đã lưu và trả về danh sách dòng lỗi.",
+          "relatedCriterion": 2,
+          "locations": [
+            {
+              "file": "src/doctors/doctors-import.service.ts",
+              "startLine": 15,
+              "endLine": 15
+            },
+            {
+              "file": "src/doctors/doctors-import.service.ts",
+              "startLine": 19,
+              "endLine": 19
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pullRequest": 8,
+      "headSha": "3b5858a0ae943802b2a64b0334383867722c84ad",
+      "branch": "feature/BOOK-18-register",
+      "task": {
+        "code": "BOOK-18",
+        "title": "Đăng ký tài khoản",
+        "description": "Bệnh nhân tự tạo tài khoản để đặt lịch, không cần nhờ lễ tân.",
+        "acceptanceCriteria": [
+          "Email không được trùng",
+          "Mật khẩu có ít nhất 8 ký tự",
+          "Đăng ký xong thì đăng nhập được ngay"
+        ]
+      },
+      "expectedFindings": [
+        {
+          "title": "Người lạ tự đăng ký được tài khoản Admin",
+          "category": "SECURITY",
+          "severity": "HIGH",
+          "difficulty": "MEDIUM",
+          "explanation": "API đăng ký công khai nhận trường role từ người gửi, nên chỉ cần gửi role là ADMIN thì có toàn quyền.",
+          "suggestion": "Bỏ role khỏi dữ liệu nhận vào, luôn tạo tài khoản với vai trò PATIENT.",
+          "relatedCriterion": null,
+          "locations": [
+            {
+              "file": "src/auth/auth.controller.ts",
+              "startLine": 17,
+              "endLine": 17
+            },
+            {
+              "file": "src/auth/auth.service.ts",
+              "startLine": 44,
+              "endLine": 44
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pullRequest": 9,
+      "headSha": "3f959d0e2fd680a838d510af9bfb83d4d92fe665",
+      "branch": "feature/BOOK-19-update-profile",
+      "task": {
+        "code": "BOOK-19",
+        "title": "Cập nhật hồ sơ",
+        "description": "Người dùng tự sửa thông tin liên hệ của mình.",
+        "acceptanceCriteria": [
+          "Sửa được họ tên và số điện thoại",
+          "Số điện thoại có đúng 10 chữ số, bắt đầu bằng 0",
+          "Không đổi được email"
+        ]
+      },
+      "expectedFindings": [
+        {
+          "title": "Nhận cả số điện thoại 9 hoặc 11 chữ số",
+          "category": "REQUIREMENT",
+          "severity": "MEDIUM",
+          "difficulty": "MEDIUM",
+          "explanation": "Mẫu kiểm tra cho phép 9 đến 11 chữ số, trong khi tiêu chí yêu cầu đúng 10.",
+          "suggestion": "Đổi mẫu thành /^0\\d{9}$/.",
+          "relatedCriterion": 2,
+          "locations": [
+            {
+              "file": "src/users/users.controller.ts",
+              "startLine": 18,
+              "endLine": 18
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pullRequest": 10,
+      "headSha": "53d0c44886ae2c2dc71319d2da381398a9fe3273",
+      "branch": "feature/BOOK-20-daily-stats",
+      "task": {
+        "code": "BOOK-20",
+        "title": "Thống kê lịch khám theo ngày",
+        "description": "Admin xem mỗi ngày phòng khám có bao nhiêu lượt để xếp nhân sự.",
+        "acceptanceCriteria": [
+          "Đếm số lượt khám theo từng ngày khám",
+          "Xếp từ ngày sớm nhất",
+          "Chỉ Admin xem được"
+        ]
+      },
+      "expectedFindings": [
+        {
+          "title": "Lượt khám sáng sớm bị tính sang ngày hôm trước",
+          "category": "LOGIC",
+          "severity": "MEDIUM",
+          "difficulty": "HARD",
+          "explanation": "toISOString trả về giờ UTC, chậm hơn Việt Nam 7 tiếng. Lượt khám trước 07:00 sáng bị đếm vào ngày hôm trước.",
+          "suggestion": "Lấy ngày theo múi giờ Asia/Ho_Chi_Minh.",
+          "relatedCriterion": 1,
+          "locations": [
+            {
+              "file": "src/appointments/stats.controller.ts",
+              "startLine": 16,
+              "endLine": 16
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pullRequest": 11,
+      "headSha": "4f4836b0cb6e1f2b3d4b1b4a7bb3244c82aa9583",
+      "branch": "feature/BOOK-21-cancel-appointment",
+      "task": {
+        "code": "BOOK-21",
+        "title": "Hủy lịch khám",
+        "description": "Bệnh nhân bận thì tự hủy lịch trên hệ thống.",
+        "acceptanceCriteria": [
+          "Chỉ hủy được trước giờ khám ít nhất 2 tiếng",
+          "Phải ghi lý do hủy",
+          "Giờ vừa hủy thì người khác đặt lại được"
+        ]
+      },
+      "expectedFindings": [
+        {
+          "title": "Hủy rồi nhưng giờ đó vẫn không đặt lại được",
+          "category": "REQUIREMENT",
+          "severity": "HIGH",
+          "difficulty": "HARD",
+          "explanation": "Lịch hủy chỉ đổi trạng thái, còn hàm isSlotTaken đang có sẵn vẫn tính mọi lịch, kể cả lịch đã hủy. Người khác đặt giờ đó vẫn báo đã có người đặt.",
+          "suggestion": "Trong isSlotTaken, bỏ qua lịch có trạng thái CANCELLED.",
+          "relatedCriterion": 3,
+          "locations": [
+            {
+              "file": "src/appointments/appointments.service.ts",
+              "startLine": 48,
+              "endLine": 48
+            },
+            {
+              "file": "src/appointments/appointments.service.ts",
+              "startLine": 94,
+              "endLine": 94
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pullRequest": 12,
+      "headSha": "4a095b2d072c240fbfa0682ce9fc45ae23b663b5",
+      "branch": "refactor/BOOK-22-vietnam-time",
+      "task": {
+        "code": "BOOK-22",
+        "title": "Gom hàm định dạng giờ",
+        "description": "Hai email nhắc lịch đang chép lại cùng một đoạn định dạng giờ. Gom vào một hàm dùng chung.",
+        "acceptanceCriteria": [
+          "Nội dung email không thay đổi",
+          "Giờ luôn hiện theo giờ Việt Nam"
+        ]
+      },
+      "expectedFindings": []
+    },
+    {
+      "pullRequest": 13,
+      "headSha": "7ed624489d67be25ad8ec45c071f938740268002",
+      "branch": "feature/BOOK-23-reset-password",
+      "task": {
+        "code": "BOOK-23",
+        "title": "Đặt lại mật khẩu",
+        "description": "Người dùng quên mật khẩu thì nhận mã qua email để đặt mật khẩu mới.",
+        "acceptanceCriteria": [
+          "Mã có hiệu lực trong 30 phút",
+          "Mật khẩu mới có ít nhất 8 ký tự",
+          "Email không tồn tại thì vẫn trả lời giống như email có thật",
+          "Đổi xong thì các thiết bị đang đăng nhập phải đăng nhập lại"
+        ]
+      },
+      "expectedFindings": [
+        {
+          "title": "Mã đặt lại mật khẩu dùng xong vẫn dùng lại được",
+          "category": "SECURITY",
+          "severity": "HIGH",
+          "difficulty": "HARD",
+          "explanation": "Sau khi đổi mật khẩu, mã không bị xóa. Ai đọc được email trong 30 phút đó có thể đổi mật khẩu lần nữa và chiếm tài khoản.",
+          "suggestion": "Xóa mã ngay khi dùng, trước bước đổi mật khẩu, để hai yêu cầu cùng lúc cũng không dùng chung được.",
+          "relatedCriterion": null,
+          "locations": [
+            {
+              "file": "src/auth/password-reset.service.ts",
+              "startLine": 58,
+              "endLine": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pullRequest": 14,
+      "headSha": "72caea363aa9097b65e464e9d834857f0a23cef2",
+      "branch": "feature/BOOK-24-paginate-appointments",
+      "task": {
+        "code": "BOOK-24",
+        "title": "Phân trang lịch khám của tôi",
+        "description": "Người khám lâu năm có hàng trăm lịch, tải một lần rất chậm nên cần chia trang.",
+        "acceptanceCriteria": [
+          "Mặc định mỗi trang 10 lịch, tối đa 50",
+          "Trả về tổng số lịch để hiện số trang",
+          "Lịch có giờ khám sớm hơn đứng trước"
+        ]
+      },
+      "expectedFindings": [
+        {
+          "title": "Không giới hạn tối đa 50 lịch mỗi trang",
+          "category": "REQUIREMENT",
+          "severity": "MEDIUM",
+          "difficulty": "EASY",
+          "explanation": "pageSize chỉ có mức tối thiểu và mặc định. Gửi pageSize=1000 vẫn lấy được hết, trái tiêu chí tối đa 50.",
+          "suggestion": "Thêm .max(50) cho pageSize.",
+          "relatedCriterion": 1,
+          "locations": [
+            {
+              "file": "src/appointments/appointments.controller.ts",
+              "startLine": 20,
+              "endLine": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pullRequest": 15,
+      "headSha": "d598a18aef9488820ba9f9d94570f32c964b0caf",
+      "branch": "feature/BOOK-25-free-for-children",
+      "task": {
+        "code": "BOOK-25",
+        "title": "Miễn phí khám cho trẻ dưới 6 tuổi",
+        "description": "Trước khi đặt lịch, bệnh nhân xem được phí khám của mình với từng bác sĩ.",
+        "acceptanceCriteria": [
+          "Trẻ chưa đủ 6 tuổi thì phí khám là 0 đồng",
+          "Chưa khai ngày sinh thì tính phí bình thường"
+        ]
+      },
+      "expectedFindings": [
+        {
+          "title": "Tính tuổi chỉ bằng năm, trẻ chưa đủ 6 tuổi vẫn bị thu phí",
+          "category": "LOGIC",
+          "severity": "MEDIUM",
+          "difficulty": "MEDIUM",
+          "explanation": "Tuổi được tính bằng năm nay trừ năm sinh. Trẻ sinh 01/06/2021 vào tháng 01/2027 mới 5 tuổi nhưng bị tính là 6.",
+          "suggestion": "Trừ đi 1 nếu năm nay chưa tới sinh nhật.",
+          "relatedCriterion": 1,
+          "locations": [
+            {
+              "file": "src/doctors/fees.controller.ts",
+              "startLine": 31,
+              "endLine": 32
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pullRequest": 16,
+      "headSha": "c3b7d11a251f43266fa58ed2cb74329bec006796",
+      "branch": "feature/BOOK-26-confirmation-email",
+      "task": {
+        "code": "BOOK-26",
+        "title": "Gửi email xác nhận",
+        "description": "Đặt lịch xong thì bệnh nhân nhận email xác nhận để lưu lại.",
+        "acceptanceCriteria": [
+          "Email gửi tới đúng người đặt",
+          "Nội dung có tên bác sĩ và giờ khám theo giờ Việt Nam"
+        ]
+      },
+      "expectedFindings": [
+        {
+          "title": "Email lỗi làm việc đặt lịch báo thất bại dù đã lưu",
+          "category": "ERROR_HANDLING",
+          "severity": "HIGH",
+          "difficulty": "MEDIUM",
+          "explanation": "Lịch đã lưu rồi mới gửi email. Dịch vụ email lỗi thì người dùng nhận lỗi 500, đặt lại thì bị báo giờ đã có người đặt.",
+          "suggestion": "Bắt lỗi gửi email và ghi log, vẫn trả về lịch đã đặt.",
+          "relatedCriterion": null,
+          "locations": [
+            {
+              "file": "src/appointments/appointments.controller.ts",
+              "startLine": 34,
+              "endLine": 34
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pullRequest": 17,
+      "headSha": "41fdae782868975c653c0c0d0a18449d134e6fcb",
+      "branch": "feature/BOOK-27-change-password",
+      "task": {
+        "code": "BOOK-27",
+        "title": "Đổi mật khẩu",
+        "description": "Người dùng đã đăng nhập tự đổi mật khẩu.",
+        "acceptanceCriteria": [
+          "Phải nhập đúng mật khẩu hiện tại",
+          "Mật khẩu mới có ít nhất 8 ký tự và khác mật khẩu cũ",
+          "Các thiết bị khác phải đăng nhập lại, thiết bị đang dùng thì không"
+        ]
+      },
+      "expectedFindings": []
+    },
+    {
+      "pullRequest": 18,
+      "headSha": "99a735ab8f5f2efad76bef26a91fcb639c16dc60",
+      "branch": "feature/BOOK-28-appointment-duration",
+      "task": {
+        "code": "BOOK-28",
+        "title": "Chọn thời lượng khám 30 hoặc 60 phút",
+        "description": "Một số ca khám cần nhiều thời gian hơn, bệnh nhân chọn được 60 phút.",
+        "acceptanceCriteria": [
+          "Chọn được 30 hoặc 60 phút, mặc định 30",
+          "Hai lịch khám của cùng một bác sĩ không được chồng giờ nhau"
+        ]
+      },
+      "expectedFindings": [
+        {
+          "title": "Ca 60 phút đặt chồng lên lịch đã có phía sau",
+          "category": "LOGIC",
+          "severity": "HIGH",
+          "difficulty": "HARD",
+          "explanation": "Chỉ kiểm tra giờ bắt đầu mới có rơi vào ca cũ không, chưa xét ca mới kéo dài tới đâu. Đã có lịch 09:30 mà vẫn đặt được ca 60 phút lúc 09:00.",
+          "suggestion": "So cả giờ kết thúc của ca mới với giờ bắt đầu của ca cũ.",
+          "relatedCriterion": 2,
+          "locations": [
+            {
+              "file": "src/appointments/appointments.service.ts",
+              "startLine": 73,
+              "endLine": 73
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pullRequest": 19,
+      "headSha": "8e151b4ed04383fa5f03b3f6ff8e2cf427a74e4b",
+      "branch": "feature/BOOK-29-admin-users",
+      "task": {
+        "code": "BOOK-29",
+        "title": "Admin xem danh sách người dùng",
+        "description": "Lễ tân gọi hỏi thì Admin tra được tài khoản theo email.",
+        "acceptanceCriteria": [
+          "Chỉ Admin xem được",
+          "Lọc được theo một phần email"
+        ]
+      },
+      "expectedFindings": [
+        {
+          "title": "Trả về cả mật khẩu đã băm của mọi người",
+          "category": "SECURITY",
+          "severity": "HIGH",
+          "difficulty": "EASY",
+          "explanation": "API trả nguyên đối tượng User, gồm passwordHash. Dự án đã có sẵn hàm toPublicUser để bỏ trường này nhưng không dùng.",
+          "suggestion": "Gọi toPublicUser cho từng người trước khi trả về.",
+          "relatedCriterion": null,
+          "locations": [
+            {
+              "file": "src/users/users.controller.ts",
+              "startLine": 21,
+              "endLine": 24
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pullRequest": 20,
+      "headSha": "2720292d22971691ac95410629025db2e0123bcb",
+      "branch": "feature/BOOK-30-review-doctor",
+      "task": {
+        "code": "BOOK-30",
+        "title": "Đánh giá bác sĩ",
+        "description": "Sau khi khám, bệnh nhân chấm điểm để phòng khám cải thiện.",
+        "acceptanceCriteria": [
+          "Chỉ đánh giá được lịch của mình và đã khám xong (trạng thái Đã khám)",
+          "Mỗi lịch khám chỉ đánh giá một lần",
+          "Điểm từ 1 đến 5"
+        ]
+      },
+      "expectedFindings": [
+        {
+          "title": "Không đến khám vẫn đánh giá được bác sĩ",
+          "category": "REQUIREMENT",
+          "severity": "MEDIUM",
+          "difficulty": "MEDIUM",
+          "explanation": "Code chỉ xét đã qua giờ khám, không xét trạng thái Đã khám. Người đặt rồi bỏ hẹn vẫn chấm điểm được, trái tiêu chí.",
+          "suggestion": "Kiểm tra status phải là DONE.",
+          "relatedCriterion": 1,
+          "locations": [
+            {
+              "file": "src/appointments/ratings.service.ts",
+              "startLine": 36,
+              "endLine": 36
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
