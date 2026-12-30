@@ -48,3 +48,8 @@ npm run start:dev
 | `src/redis`  | Kết nối Redis                    |
 | `prisma`     | Khai báo các bảng dữ liệu        |
 | `test`       | Kiểm thử đầu cuối                |
+| `docs`       | Tài liệu thiết kế                |
+
+## Tài liệu
+
+- [Thiết kế dữ liệu và luồng Pull Request](docs/data-design.md)
