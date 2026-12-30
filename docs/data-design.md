@@ -74,16 +74,16 @@ erDiagram
         enum system_role
         enum status "Admin khóa thì LOCKED, không xóa tài khoản"
         int failed_login_count
-        timestamp locked_until "Tạm khóa khi đăng nhập sai nhiều lần"
-        timestamp created_at
-        timestamp updated_at
+        timestamptz locked_until "Tạm khóa khi đăng nhập sai nhiều lần"
+        timestamptz created_at
+        timestamptz updated_at
     }
     sessions {
         uuid id PK
         uuid user_id FK
         text token_hash UK "Chỉ lưu bản băm, không lưu mã phiên gốc"
-        timestamp expires_at
-        timestamp created_at
+        timestamptz expires_at
+        timestamptz created_at
     }
     projects {
         uuid id PK
@@ -94,14 +94,14 @@ erDiagram
         date end_date
         int last_task_number "Số công việc cuối đã cấp, để mã không trùng"
         uuid created_by_id FK
-        timestamp created_at
-        timestamp updated_at
+        timestamptz created_at
+        timestamptz updated_at
     }
     project_members {
         uuid project_id PK,FK
         uuid user_id PK,FK
         enum role
-        timestamp joined_at
+        timestamptz joined_at
     }
     code_conventions {
         uuid id PK
@@ -109,7 +109,7 @@ erDiagram
         int version "Mỗi lần sửa là một bản mới, số lớn nhất là bản đang dùng"
         text content
         uuid created_by_id FK
-        timestamp created_at
+        timestamptz created_at
     }
 ```
 
@@ -137,17 +137,17 @@ erDiagram
         uuid reviewer_id FK
         date due_date
         uuid created_by_id FK
-        timestamp cancelled_at "Có giá trị nghĩa là đã hủy"
-        timestamp created_at
-        timestamp updated_at
+        timestamptz cancelled_at "Có giá trị nghĩa là đã hủy"
+        timestamptz created_at
+        timestamptz updated_at
     }
     acceptance_criteria {
         uuid id PK
         uuid task_id FK
         text content
         int position
-        timestamp removed_at "Xóa mềm, vì kết quả AI cũ còn trỏ tới"
-        timestamp created_at
+        timestamptz removed_at "Xóa mềm, vì kết quả AI cũ còn trỏ tới"
+        timestamptz created_at
     }
     task_acceptances {
         uuid id PK
@@ -155,7 +155,7 @@ erDiagram
         uuid decided_by_id FK
         enum decision
         text reason "Bắt buộc khi trả lại"
-        timestamp created_at
+        timestamptz created_at
     }
     task_acceptance_items {
         uuid acceptance_id PK,FK
@@ -168,9 +168,9 @@ erDiagram
         uuid task_id FK
         uuid author_id FK
         text content
-        timestamp created_at
-        timestamp updated_at
-        timestamp deleted_at
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz deleted_at
     }
     task_activities {
         uuid id PK
@@ -178,7 +178,7 @@ erDiagram
         uuid actor_id FK "Trống nghĩa là hệ thống tự làm, VD: do PR merge"
         text type "VD: status_changed, assignee_changed"
         jsonb data "Giá trị cũ và mới"
-        timestamp created_at
+        timestamptz created_at
     }
 ```
 
@@ -195,8 +195,8 @@ erDiagram
         uuid id PK
         bigint installation_id UK "Mã GitHub cấp khi cài GitHub App"
         text account_login
-        timestamp removed_at "Có giá trị khi người dùng gỡ App"
-        timestamp created_at
+        timestamptz removed_at "Có giá trị khi người dùng gỡ App"
+        timestamptz created_at
     }
     repositories {
         uuid id PK
@@ -206,7 +206,7 @@ erDiagram
         text full_name "VD: lionelmahn/revidone-be"
         text default_branch
         uuid connected_by_id FK
-        timestamp connected_at
+        timestamptz connected_at
     }
     webhook_events {
         uuid id PK
@@ -217,8 +217,8 @@ erDiagram
         enum status
         int attempts
         text error
-        timestamp received_at
-        timestamp processed_at
+        timestamptz received_at
+        timestamptz processed_at
     }
     pull_requests {
         uuid id PK
@@ -239,10 +239,10 @@ erDiagram
         int additions
         int deletions
         int changed_files
-        timestamp opened_at
-        timestamp merged_at
-        timestamp closed_at
-        timestamp github_updated_at "Bỏ qua sự kiện cũ đến muộn"
+        timestamptz opened_at
+        timestamptz merged_at
+        timestamptz closed_at
+        timestamptz github_updated_at "Bỏ qua sự kiện cũ đến muộn"
     }
     pull_request_reviews {
         uuid id PK
@@ -251,7 +251,7 @@ erDiagram
         enum decision
         text comment "Bắt buộc khi yêu cầu sửa"
         text head_sha "Khác commit mới nhất thì kết quả duyệt hết hiệu lực"
-        timestamp created_at
+        timestamptz created_at
     }
 ```
 
@@ -282,9 +282,9 @@ erDiagram
         int input_tokens
         int output_tokens
         decimal cost_usd
-        timestamp created_at
-        timestamp started_at
-        timestamp finished_at
+        timestamptz created_at
+        timestamptz started_at
+        timestamptz finished_at
     }
     ai_findings {
         uuid id PK
@@ -299,7 +299,7 @@ erDiagram
         text suggestion
         enum status
         text fingerprint "Dấu nhận dạng, để nhận ra lỗi cũ ở lượt review sau"
-        timestamp created_at
+        timestamptz created_at
     }
     finding_actions {
         uuid id PK
@@ -307,7 +307,7 @@ erDiagram
         uuid actor_id FK "Trống nghĩa là hệ thống tự làm"
         enum action
         text reason "Bắt buộc khi bác bỏ hoặc mở lại"
-        timestamp created_at
+        timestamptz created_at
     }
     ai_criterion_checks {
         uuid ai_review_id PK,FK
@@ -354,14 +354,15 @@ erDiagram
 | 8 | Nhận xét có `fingerprint` để nhận ra lỗi cũ | Lỗi đã bác bỏ không bắt Developer xử lý lại ở lượt sau |
 | 9 | Khóa, hủy hoặc đánh dấu xóa thay vì xóa hẳn | Giữ lịch sử công việc |
 | 10 | Thứ tính ra được thì không lưu, VD: quá hạn, PR merge khi chưa duyệt | Tránh số liệu lệch nhau |
+| 11 | Mọi cột thời gian lưu kèm múi giờ (`timestamptz`), hiển thị và tính quá hạn theo giờ Việt Nam | Máy chủ thường chạy giờ UTC, lệch 7 tiếng; thiếu múi giờ thì hiện sai giờ và báo quá hạn sai ngày |
 
-**Khi nào AI chặn việc duyệt?** Chỉ xét lượt review mới nhất đã hoàn thành trên commit hiện tại của PR:
+**Khi nào AI chặn việc duyệt?** Xét lượt review **đã hoàn thành gần nhất** của PR, kể cả khi lượt đó ở commit cũ hơn. Nếu chỉ xét commit hiện tại thì đẩy thêm một commit đúng lúc AI lỗi sẽ làm lọt lỗi mức Cao chưa xử lý.
 
 | Tình trạng | Reviewer duyệt được không |
 |---|---|
 | Còn nhận xét mức Cao ở trạng thái `OPEN` hoặc `ACCEPTED` | Không, phải sửa hoặc bác bỏ kèm lý do trước |
 | AI đang chạy | Chờ. Mỗi lượt có giới hạn thời gian nên không chờ mãi |
-| AI lỗi | Duyệt tay được, màn hình ghi rõ AI chưa review bản này |
+| AI lỗi ở commit mới nhất | Duyệt tay được, miễn là không còn lỗi mức Cao từ lượt hoàn thành gần nhất. Màn hình ghi rõ AI chưa review bản này |
 
 ## 4. Luồng từ webhook GitHub đến kết quả
 
@@ -456,7 +457,7 @@ stateDiagram-v2
     DONE --> [*]
 ```
 
-Công việc có nhiều PR thì chỉ sang **Chờ nghiệm thu** khi không còn PR nào đang mở và có ít nhất một PR đã merge. Duyệt hay yêu cầu sửa không làm đổi trạng thái công việc, kết quả này hiện ngay trên PR.
+Công việc có nhiều PR thì chỉ sang **Chờ nghiệm thu** khi không còn PR nào đang mở và có ít nhất một PR đã merge. Nếu công việc từng bị trả lại, chỉ tính PR merge **sau lần trả lại gần nhất**, để một PR sửa bị đóng không làm công việc quay lại Chờ nghiệm thu khi chưa sửa gì. Duyệt hay yêu cầu sửa không làm đổi trạng thái công việc, kết quả này hiện ngay trên PR.
 
 ## 6. Chức năng nào dùng bảng nào
 
